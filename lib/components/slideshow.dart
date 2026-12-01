@@ -137,7 +137,9 @@ class _SlideView extends StatelessWidget {
         Image.asset(slide.image, fit: BoxFit.cover, cacheWidth: 1600),
 
         //color filter box. 
-        ColoredBox(color: Colors.blue.shade900.withValues(alpha: 0.6)),
+        ColoredBox(
+          color: Colors.black.withValues(alpha: 0.6)
+        ),
 
 
 
@@ -152,18 +154,21 @@ class _SlideView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                
                 HeaderText(
                   slide.title,
                   fontSize: fluidInterpolation(context, 24, 52),
                   softwrap: true,
                   textColor: Colors.white,
                 ),
+
                 const SizedBox(height: 6),
 
 
 
                 //text animation
                 AnimatedTextKit(
+
                   animatedTexts: [
                     TypewriterAnimatedText(
                       slide.subtitle,
@@ -176,6 +181,7 @@ class _SlideView extends StatelessWidget {
                       cursor: '|',
                     ),
                   ],
+
                   totalRepeatCount: 1,
                   isRepeatingAnimation: false,
                   displayFullTextOnTap: true,

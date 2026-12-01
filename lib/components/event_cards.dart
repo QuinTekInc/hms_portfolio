@@ -231,6 +231,15 @@ class _EventVisual extends StatelessWidget {
             imageUrl!, 
             fit: BoxFit.cover, 
             height: 350,
+            errorBuilder: (context, object, something) => Container(
+              color: Colors.blue.shade50,
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.broken_image_rounded,
+                size: 40,
+                color: Colors.blue.shade900.withValues(alpha: .4),
+              ),
+            ),
           )
           else Container(
             decoration: BoxDecoration(
@@ -424,7 +433,7 @@ class _EventCardState extends State<EventCard> {
                   ),
                 ),
                 onPressed: navigateToRegistrationPage,
-                child: const CustomText('Register interest'),
+                child: const CustomText('Views details'),
               ),
             ),
           ],

@@ -10,10 +10,11 @@ import 'text.dart';
 //===========================================================
 //NEWS CARD 
 //===========================================================
+///TODO: Elimiate the [onTap] property and replace implement the onTap in [NewsCard] cass
 class NewsCard extends StatefulWidget {
 
   final NewsArticle article;
-  final ValueChanged<NewsArticle> onTap;
+  final VoidCallback onTap;
 
   const NewsCard({
     super.key, 
@@ -40,7 +41,7 @@ class _NewsCardState extends State<NewsCard> {
       onExit: (_) => setState(() => _hover = false),
 
       child: GestureDetector(
-        onTap: () => widget.onTap(a),
+        onTap: widget.onTap,
 
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
@@ -77,10 +78,11 @@ class _NewsCardState extends State<NewsCard> {
                       child: _NewsVisual(article: a, height: 170),
                     ),
                   ),
+
                   Positioned(
                     left: 14,
                     top: 14,
-                    child: _Pill(
+                    child: Pill(
                       label: a.category.label,
                       background: Colors.white,
                       foreground: a.category.color,
@@ -89,6 +91,8 @@ class _NewsCardState extends State<NewsCard> {
                   ),
                 ],
               ),
+
+
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -246,55 +250,12 @@ class _NewsVisual extends StatelessWidget {
 
 
 
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.label,
-    required this.background,
-    required this.foreground,
-    required this.icon,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-
-          Icon(icon, size: 14, color: foreground),
-
-          const SizedBox(width: 6),
-
-          CustomText(
-            label,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.3,
-            textColor: foreground,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-
 
 class FeaturedNewsCard extends StatefulWidget {
   const FeaturedNewsCard({super.key, required this.article, required this.onTap});
 
   final NewsArticle article;
-  final ValueChanged<NewsArticle> onTap;
+  final VoidCallback onTap;
 
   @override
   State<FeaturedNewsCard> createState() => _FeaturedCardState();
@@ -316,14 +277,14 @@ class _FeaturedCardState extends State<FeaturedNewsCard> {
           runSpacing: 8,
           children: [
 
-            _Pill(
+            Pill(
               label: 'FEATURED',
               background: Colors.amber,
               foreground: Colors.blue.shade900,
               icon: Icons.star_rounded,
             ),
 
-            _Pill(
+            Pill(
               label: a.category.label,
               background: Colors.white.withAlpha(30),
               foreground: Colors.white,
@@ -368,7 +329,7 @@ class _FeaturedCardState extends State<FeaturedNewsCard> {
 
 
         FilledButton.icon(
-          onPressed: () => widget.onTap(a),
+          onPressed: widget.onTap,
           icon: const Icon(Icons.arrow_forward_rounded),
           label: const Text('Read the story'),
           style: FilledButton.styleFrom(

@@ -116,7 +116,54 @@ class Repository{
     return [];
   }
 
+  static Future<void> submitEventRegistration({required String eventId, required String email, required  Map<String, dynamic> answers}) async {
 
+    final response = await serverConnector.postRequest(
+      endpoint: 'events/$eventId/register/',
+      body: jsonEncode({
+        'email': email, 
+        'answers': answers
+      })
+    );
+
+    if(response.statusCode != 200){
+      throw Exception('Could submit event registration details: ${response.statusCode}');
+    }
+
+
+  }
+
+
+
+  static Future<List<Testimonial>> getTestimonials() async {
+    final response = await serverConnector.getRequest(endpoint: 'testimonials/');
+
+    if(response.statusCode != 200){
+      throw Exception('Could not fetch testimonials: ${response.statusCode}');
+    }
+
+    final testimonials = List<Map<String, dynamic>>.from(jsonDecode(response.body))
+        .map((jsonMap) => Testimonial.fromJson(jsonMap))
+        .toList();
+
+    return testimonials;
+  }
+
+
+  static Future<List<Faq>> getFaqs() async {
+    final response = await serverConnector.getRequest(endpoint: 'faqs/');
+
+    if(response.statusCode != 200){
+      throw Exception('Could not fetch faqs: ${response.statusCode}');
+    }
+
+    final faqs = List<Map<String, dynamic>>.from(jsonDecode(response.body))
+        .map((jsonMap) => Faq.fromJson(jsonMap))
+        .toList();
+
+    return faqs;
+    
+  }
   
 
 }

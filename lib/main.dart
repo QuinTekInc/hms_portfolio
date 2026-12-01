@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hms_portfolio/bloc/events_bloc.dart';
+import 'package:hms_portfolio/bloc/faq_testimonial_bloc.dart';
 import 'package:hms_portfolio/bloc/navigation_bloc.dart';
 import 'package:hms_portfolio/bloc/news_bloc.dart';
 import 'package:hms_portfolio/bloc/services_bloc.dart';
@@ -43,6 +44,10 @@ class HmsApp extends StatelessWidget {
 
         BlocProvider(
           create: (context) => ServicesCubit()..fetchServices(),
+        ), 
+
+        BlocProvider(  
+          create: (_) => FaqTestimonialCubit()..fetchData(),
         )
 
       ],

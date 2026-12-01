@@ -60,17 +60,16 @@ class EventsCubit extends Cubit<EventsState>{
 
   void fetchEvents() async {
 
-    debugPrint('[EventsCubit] Loading events please wait');
-
     emit(EventsLoading());
+
+    //TODO: remove this from the function
+    await Future.delayed(Duration(seconds: 40), (){});
 
     //TODO: remove the sample events from loaded emission.
     try{
 
       final events = await Repository.getEvents();
       emit(EventsLoaded(events + sampleEvents));
-
-      debugPrint('[EventsCubit] Events loaded');
 
     }catch(ex, stackTrace){
 
@@ -132,6 +131,12 @@ class RegistrationCubit extends Cubit<RegistrationState>{
 
 
   Future<void> submitRegistration({required String email, required Map<String, dynamic> answers}) async {
+
+    try{
+      await Repository.submitEventRegistration(eventId: hospitalEvent.id, email: email, answers: answers);
+    }catch(ex){
+      rethrow;
+    }
 
   }
 

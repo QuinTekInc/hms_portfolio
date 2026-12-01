@@ -305,6 +305,70 @@ final sampleFields = <RegistrationField>[
 ];
 
 
+
+const List<Testimonial> dummyTestimonials = [
+  Testimonial(
+    name: 'Ama Mensah',
+    testimony:
+        'The nurses were incredibly kind and attentive during my stay. I felt cared for from admission to discharge.',
+    rating: 5,
+  ),
+  Testimonial(
+    name: 'Kwame Boateng',
+    testimony:
+        'Booking an appointment online was quick, and the doctor took time to explain everything clearly.',
+    rating: 5,
+  ),
+  Testimonial(
+    name: 'Grace Owusu',
+    testimony:
+        'Clean facilities and professional staff. The wait at the pharmacy was a bit long, but the service was excellent.',
+    rating: 4,
+  ),
+  Testimonial(
+    name: 'Daniel Asante',
+    testimony:
+        'My son was treated in the paediatric ward and the team made him feel safe and comfortable throughout.',
+    rating: 5,
+  ),
+  Testimonial(
+    name: 'Esi Addo',
+    testimony:
+        'The lab results came back faster than I expected, and the follow-up consultation was very thorough.',
+    rating: 4,
+  ),
+];
+
+const List<Faq> dummyFaqs = [
+  Faq(
+    question: 'How do I book an appointment?',
+    answer:
+        'You can book online through our appointment page, call our front desk, or walk in during working hours.',
+  ),
+  Faq(
+    question: 'What are your visiting hours?',
+    answer:
+        'Visiting hours are from 10:00 AM to 12:00 PM and 4:00 PM to 7:00 PM daily. Some wards may have special rules.',
+  ),
+  Faq(
+    question: 'Do you accept health insurance?',
+    answer:
+        'Yes, we accept the national health insurance scheme and several private insurance providers. Please bring your insurance card.',
+  ),
+  Faq(
+    question: 'Is emergency care available 24/7?',
+    answer:
+        'Yes, our emergency department is open 24 hours a day, 7 days a week, including public holidays.',
+  ),
+  Faq(
+    question: 'How can I get my lab results?',
+    answer:
+        'Lab results can be collected at the laboratory reception or discussed with your doctor at your follow-up appointment.',
+  ),
+];
+
+
+
 class Constants{
   static Color navy = Colors.blue.shade900;
   static const Color muted = Color(0xFF5B7480);

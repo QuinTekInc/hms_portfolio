@@ -62,6 +62,8 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
   void loadData() async {
     await context.read<RegistrationCubit>().fetchRegistrationFields();
 
+    if(!mounted) return;
+
     if(context.read<RegistrationCubit>().state is! RegistrationLoaded) return;
 
     registrationFields = (context.read<RegistrationCubit>().state as  RegistrationLoaded).registrationFields;
@@ -88,6 +90,12 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
 
         case .select:
           final controller = DropdownController<String>();
+          controllers.add(controller);
+          break;
+        
+        case .date: 
+        case .time:
+          final controller = DatePickerController();
           controllers.add(controller);
           break;
 
@@ -230,7 +238,7 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
                       Pill(  
                         background: Colors.blue.shade900.withAlpha(120),
                         foreground: Colors.amber,
-                        label: '',
+                        label: hospitalEvent.startTime,
                         icon: Icons.timer_outlined,
                         borderColor: Colors.white.withAlpha(180),
                       ),
@@ -286,6 +294,17 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
               hospitalEvent.coverImage!, 
               fit: BoxFit.cover,
               height: 350,
+              errorBuilder: (_, error, trace) => Container(
+                height: 300,
+                width: 300,
+                color: Colors.blue.shade50,
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.broken_image_rounded,
+                  size: 40,
+                  color: Colors.blue.shade900.withValues(alpha: .6),
+                ),
+              ),
             ),
           )
         ],
@@ -315,19 +334,20 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
             width: double.infinity, 
             height: double.infinity,
             alignment: Alignment.center, 
-            decoration: BoxDecoration(  
-              gradient: LinearGradient(  
-                colors: [Colors.blue.shade900, Colors.blue.shade600, Colors.amber, Colors.amber.shade700], 
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight
-              )
+            decoration: BoxDecoration(
+              color: Colors.blue.shade900.withAlpha(190)  
+              // gradient: LinearGradient(  
+              //   colors: [Colors.blue.shade900, Colors.blue.shade600, Colors.amber, Colors.amber.shade700], 
+              //   begin: Alignment.topLeft,
+              //   end: Alignment.bottomRight
+              // )
             ),
           ),
       
           Container(
             width: double.infinity,
             height: double.infinity,
-            color: Colors.black.withAlpha(70),
+            color: Colors.black.withAlpha(40),
           ), 
       
       
@@ -347,13 +367,10 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
   }
 
 
-  Widget _buildCountDown(){
-
-    return SectionContainer(
+  Widget _buildCountDown() => SectionContainer(
       backgroundColor: Colors.blue.shade900,
       child: CountDownWidget(eventDate: hospitalEvent.startDate),
     );
-  }
 
 
 
@@ -371,7 +388,12 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
             HeaderText.withResponsiveSize('Event Details'),
         
             //helloworld
-            CustomText('Hello World this is something about the event motherfucker')
+            CustomText(
+              hospitalEvent.description, 
+              textColor: Colors.black87,
+              fontSize: 15,
+              padding: EdgeInsets.zero,
+            )
         
           ],
         ),
@@ -468,7 +490,7 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
 
     return SectionContainer(
       key: registerWidgetKey,
-      backgroundColor: Colors.amber.withAlpha(220),
+      backgroundColor: Colors.amber,
       child: ResponsiveUtil.sizeBasedWidget(
         mobileView: Column(
           crossAxisAlignment: .start,
@@ -491,7 +513,7 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
   }
 
 
-
+  //build the actual widget field where use can enter data
   Widget _buildRegistrationFieldWidget(RegistrationField registrationField, int fieldIndex) {
   
     final key = registrationField.fieldKey;
@@ -521,9 +543,30 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
         );
         break;
 
-      default: // text, email, phone, number, date
+      case .date: 
+        fieldWidget = DatePickerField(
+          controller: (controllers[fieldIndex] as DatePickerController), 
+          firstDate: registrationField.firstDate ?? DateTime(1900), 
+          lastDate: registrationField.lastDate ?? DateTime.now(), 
+          initialDate: DateTime.now(),
+          hintText: registrationField.label,
+        );
+        break;
+
+      case .time: 
+        fieldWidget = DatePickerField.time(  
+          controller: (controllers[fieldIndex] as DatePickerController),
+          hintText: registrationField.label,
+          initialTime: TimeOfDay.now(),
+        );
+        break;
+
+
+      default: // text, email, phone, number
         fieldWidget = CustomTextField(
           controller: (controllers[fieldIndex] as TextEditingController),
+          focusedBorderColor: Colors.amber,
+          cursorColor: Colors.amber,
           hintText: label,
           keyboardType: registrationField.fieldType == .number ? TextInputType.number : TextInputType.text,
           onChanged: (v) => answers[key] = v,
@@ -580,34 +623,36 @@ class _EventRegisterationPageState extends State<EventRegisterationPage> {
         setState(() => isSubmittingRegistration = false);
         return;
       }
-
+      
     }
 
 
     try{
 
-      await context.read<RegistrationCubit>().submitRegistration(
-        email: answers['email'], 
-        answers: answers
-      );
-
+      await context.read<RegistrationCubit>().submitRegistration(email: answers['event'], answers: answers);
       setState(() => isSubmittingRegistration = false);
+
+      if(!context.mounted) return;
+
+      showAlertDialog(  
+        context: context,
+        alertType: AlertType.success,
+        title: 'Registration Succesful', 
+        contentText: 'Event registration data sent for \'${context.read<RegistrationCubit>().hospitalEvent.name}\'.\n'
+          'You will receive an email confirming your registration'
+      );
 
     }catch(ex){
 
       setState(() => isSubmittingRegistration = false);
 
-      showAlertDialog(
+      showAlertDialog(  
         context: context, 
         alertType: AlertType.error,
         title: 'Registration Error',
-        contentText: 'Could not submit registration data. Please try again.'
+        contentText: ex.toString()
       );
-
-
     }
-
-    debugPrint(answers.toString());
   }
 }
 
@@ -652,10 +697,10 @@ class _CountDownWidgetState extends State<CountDownWidget> {
   Widget build(BuildContext context) {
 
     final remainingItems = [
-      ('Days', _remaining.inDays), 
-      ('Hours', _remaining.inHours % 24), 
-      ('Minutes', _remaining.inMinutes % 60),
-      ('Seconds', _remaining.inSeconds & 60)
+      ('Days', _remaining.inDays, null), 
+      ('Hours', _remaining.inHours % 24, null), 
+      ('Minutes', _remaining.inMinutes % 60, null),
+      ('Seconds', _remaining.inSeconds & 60, Colors.amber)
     ];
 
 
@@ -687,9 +732,9 @@ class _CountDownWidgetState extends State<CountDownWidget> {
             minItemWidth: 120,
             itemBuilder: (context, index){
           
-              final (title, remaining) = remainingItems[index];
+              final (title, remaining, color) = remainingItems[index];
           
-              return _buildTimerCell(title: title, remaining:  remaining);
+              return _buildTimerCell(title: title, remaining:  remaining, color: color);
             },
           )
         ],
@@ -730,9 +775,9 @@ class _CountDownWidgetState extends State<CountDownWidget> {
 
               itemBuilder: (context, index){
             
-                final (title, remaining) = remainingItems[index];
+                final (title, remaining, color) = remainingItems[index];
             
-                return _buildTimerCell(title: title, remaining:  remaining);
+                return _buildTimerCell(title: title, remaining:  remaining, color: color);
               },
             ),
           )
@@ -743,7 +788,7 @@ class _CountDownWidgetState extends State<CountDownWidget> {
 
 
 
-  Widget _buildTimerCell({required String title, required int remaining}){
+  Widget _buildTimerCell({required String title, required int remaining, Color? color}){
     return Container(  
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(  
@@ -758,7 +803,7 @@ class _CountDownWidgetState extends State<CountDownWidget> {
         children: [
           HeaderText(  
             remaining.toString().padLeft(2, '0'), 
-            textColor: Colors.white,
+            textColor: color ?? Colors.white,
           ), 
 
           CustomText(

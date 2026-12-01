@@ -144,6 +144,9 @@ class _EventsPageState extends State<EventsPage> {
             selectedBackgroundColor: color,
             isSelected: _selectedIndex == index,
             onPressed: () {
+
+              if(context.read<EventsCubit>().state is! EventsLoaded) return;
+
               (context.read<EventsCubit>().state as EventsLoaded).applyFilter(category);
               setState(() => _selectedIndex = index);
             },
@@ -160,6 +163,7 @@ class _EventsPageState extends State<EventsPage> {
   Widget _buildFlagShipEvent(){
 
     return BlocConsumer<EventsCubit, EventsState>( 
+      //showAnError messsage
       listener: (_, state){
         if(state is EventsError) {
           showAlertDialog(
@@ -172,17 +176,19 @@ class _EventsPageState extends State<EventsPage> {
       builder: (_, state){
 
         if(state is EventsInitial || state is EventsLoading){
-          return Shimmer(
-            gradient: LinearGradient(  
-              colors: [Colors.grey.shade500, Colors.grey.shade200]
+          return SectionContainer(
+            child: Shimmer.fromColors(
+              baseColor: Colors.blue.shade900.withValues(alpha: .4),
+              highlightColor: Colors.white.withAlpha(120),
+              child: Container(
+                width: double.infinity,
+                height: MediaQuery.of(context).size.height * 0.3,
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade900.withValues(alpha: .4),
+                  borderRadius: BorderRadius.circular(12)
+                ),
+              )
             ),
-            child: Container(
-              width: double.infinity,
-              height: MediaQuery.of(context).size.height * 0.3,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12)
-              ),
-            )
           );
         }
 
@@ -208,22 +214,26 @@ class _EventsPageState extends State<EventsPage> {
   }
 
 
+  //events view.
 
   Widget _buildEventsView(){
 
     return BlocBuilder<EventsCubit, EventsState>( 
 
       builder: (_, state){
+        
         if(state is EventsInitial || state is EventsLoading){
+
           return SectionContainer(
-            child: Shimmer(
-              gradient: LinearGradient(  
-                colors: [Colors.grey.shade50, Colors.grey.shade300]
-              ),
+            child: Shimmer.fromColors(
+              baseColor: Colors.blue.shade900.withValues(alpha: .4),
+              highlightColor: Colors.white.withAlpha(120),
+
               child: ResponsiveGrid.builder(  
-                itemCount: 5,
+                itemCount: ResponsiveUtil.isDesktop(context) ? 4 : 1,
                 itemBuilder: (_, _) => Container(  
                   decoration: BoxDecoration(
+                    color: Colors.blue.shade900.withValues(alpha: .4),
                     borderRadius: BorderRadius.circular(12)
                   ),
                 )
@@ -234,7 +244,12 @@ class _EventsPageState extends State<EventsPage> {
 
 
         if(state is EventsError){
-          return SizedBox.shrink();
+          return SectionContainer(
+            child: PlaceholderMessage(  
+              title: 'Error',
+              message: state.message,
+            ),
+          );
         }
 
         _loadedState = (state as EventsLoaded);

@@ -128,7 +128,7 @@ class HospitalEvent {
 
 
 enum RegistrationFieldType{
-  text, number, email, phone, select, date, checkbox, unknown;
+  text, number, email, phone, select, date, checkbox, time, unknown;
 
   static RegistrationFieldType fromString(String typeString){
 
@@ -150,7 +150,8 @@ extension RegistrationFieldTypeX on RegistrationFieldType{
     RegistrationFieldType.email => 'email', 
     RegistrationFieldType.date => 'date',
     RegistrationFieldType.checkbox => 'checkbox', 
-    RegistrationFieldType.select => 'select',
+    RegistrationFieldType.select => 'select', 
+    RegistrationFieldType.time => 'time',
     RegistrationFieldType.unknown => 'unknown'
   };
 }
@@ -165,6 +166,8 @@ class RegistrationField{
   final List<String>? options;
   final int order;
   final RegistrationFieldType fieldType;
+  final DateTime? firstDate;
+  final DateTime? lastDate;
 
   RegistrationField({
     required this.id, 
@@ -174,7 +177,9 @@ class RegistrationField{
     this.isRequired = true, 
     this.options, 
     required this.order, 
-    required this.fieldType
+    required this.fieldType, 
+    this.firstDate, 
+    this.lastDate
   });
 
 
@@ -188,6 +193,8 @@ class RegistrationField{
       isRequired: jsonMap['required'] ?? true, 
       options: List<String>.from(jsonMap['options']), 
       fieldType: RegistrationFieldType.fromString(jsonMap['field_type']), 
+      firstDate: jsonMap.containsKey('first_date') ? DateTime.parse(jsonMap['first_date']) : null,
+      lastDate: jsonMap.containsKey('last_date') ? DateTime.parse(jsonMap['last_date']) : null,
       order: jsonMap['order']
     );
   }
@@ -341,4 +348,42 @@ class GalleryItem{
       imageUrl: jsonMap['image']
     );
   }
+}
+
+
+
+
+
+class Testimonial{
+
+  final String name; 
+  final String testimony; 
+  final int rating; 
+
+  const Testimonial({required this.name, required this.testimony, required this.rating});
+
+  factory Testimonial.fromJson(Map<String, dynamic> jsonMap){
+    return Testimonial(  
+      name: jsonMap['name'], 
+      testimony: jsonMap['testimony'], 
+      rating: (jsonMap['rating'] as num).toInt()
+    );
+  }
+
+}
+
+
+class Faq{
+  final String question; 
+  final String answer;
+
+  const Faq({required this.question, required this.answer});
+
+  factory Faq.fromJson(Map<String, dynamic> jsonMap){
+    return Faq(  
+      question: jsonMap['qestion'], 
+      answer: jsonMap['answer']
+    );
+  }
+
 }

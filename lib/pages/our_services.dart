@@ -10,9 +10,6 @@ import 'package:hms_portfolio/components/shared_functions.dart';
 import 'package:hms_portfolio/components/text.dart';
 
 
-const Color _ink = Color(0xFF0D2A4A);
-const Color _muted = Color(0xFF5B7480);
-const Color _surface = Color(0xFFF4F8FB);
 
 
 class OurServicesPage extends StatelessWidget{
@@ -46,16 +43,9 @@ class OurServicesPage extends StatelessWidget{
 
 
 
-          SliverToBoxAdapter(  
+          const SliverToBoxAdapter(  
             child: SectionContainer(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const .new(  
-                    maxWidth: 1100
-                  ),
-                  child: const  _CallToAction()
-                )
-              ),
+              child: _CallToAction(),
             ),
           ),
 
@@ -72,11 +62,13 @@ class OurServicesPage extends StatelessWidget{
     return Container(
       width: double.infinity,
       height: MediaQuery.of(context).size.height * 0.6,
+
       padding: const EdgeInsets.symmetric( 
         vertical: 24, 
         horizontal: 36, 
       ),
       alignment: Alignment.bottomLeft,
+
       decoration: BoxDecoration(
         image: DecorationImage(  
           image: AssetImage('assets/img/surgery.jpg'), 
@@ -87,6 +79,7 @@ class OurServicesPage extends StatelessWidget{
           )
         )
       ),
+
       child: Center(  
         child: ConstrainedBox(
           constraints: .new( 
@@ -130,7 +123,7 @@ class OurServicesPage extends StatelessWidget{
               revealAnimationWidget(
                 delay: const Duration(milliseconds: 120),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
+                  constraints: const BoxConstraints(maxWidth: 1100),
                   child: Text(
                     'Complete care, from check-ups to complex treatment.',
                     style: TextStyle(
@@ -184,7 +177,7 @@ class OurServicesPage extends StatelessWidget{
                 maxWidth: 1100
               ),
               child: ResponsiveGrid.builder( 
-                mainAxisExtent: 55,
+                mainAxisExtent: 70,
                 itemCount: gridViewChildren.length,
                 itemBuilder: (_, index) => gridViewChildren[index]
               ),
@@ -285,7 +278,9 @@ class _ServiceTileState extends State<_ServiceTile> {
                   cacheWidth: 600, // decode at ~tile size, not full size
                   filterQuality: FilterQuality.low,
                 ),
-                const ColoredBox(color: Colors.black54), // cheap "darken"
+                
+                const ColoredBox(color: Colors.black54), 
+                // cheap "darken"
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Align(
@@ -370,7 +365,7 @@ class _SectionTitle extends StatelessWidget {
               fontSize: fluidInterpolation(context, 26, 36),
               fontWeight: FontWeight.w800,
               height: 1.2,
-              color: _ink,
+              color: Constants.ink,
             ),
           ),
           if (subtitle != null) ...[
@@ -380,7 +375,7 @@ class _SectionTitle extends StatelessWidget {
               child: CustomText(
                 subtitle!,
                 height: 1.55,
-                textColor: _muted, 
+                textColor: Constants.muted, 
                 fontSize: 16,
               ),
             ),
@@ -418,7 +413,7 @@ class _GeneralItemState extends State<_GeneralItem> {
         transform: Matrix4.translationValues(0, _hover ? -3 : 0, 0),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: _hover ? Colors.white : _surface,
+          color: _hover ? Colors.white : Constants.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: _hover ? Colors.blue.shade900 : const Color(0xFFE3ECEF),
@@ -456,7 +451,7 @@ class _GeneralItemState extends State<_GeneralItem> {
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   height: 1.3,
-                  color: _ink,
+                  color: Constants.ink,
                 ),
               ),
             ),
@@ -477,17 +472,21 @@ class _CallToAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return revealAnimationWidget(
       child: Container(
+
         padding: EdgeInsets.all(fluidInterpolation(context, 24, 40)),
+
         decoration: BoxDecoration(
           gradient: LinearGradient(colors: [Colors.blue.shade900, Colors.blue.shade700]),
           borderRadius: BorderRadius.circular(24),
         ),
+
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           runSpacing: 20,
           spacing: 24,
           children: [
+            
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(
@@ -513,6 +512,8 @@ class _CallToAction extends StatelessWidget {
                 ],
               ),
             ),
+
+
             FilledButton.icon(
               onPressed: () => SharedFunctions.handleOpenBookAppointment(context),
               icon: const Icon(Icons.calendar_month_rounded),

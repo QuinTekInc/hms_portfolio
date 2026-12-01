@@ -122,10 +122,14 @@ class CardContainer extends StatelessWidget {
             ), 
       
       
-            CustomText(  
-              detail, 
-              fontSize: 14,
-              textColor: detailTextColor ?? Colors.black87,
+            Flexible(
+              child: CustomText(  
+                detail, 
+                fontSize: 14,
+                textColor: detailTextColor ?? Colors.black87,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 4,
+              ),
             )
       
           ],
@@ -157,7 +161,6 @@ class StatContainer extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -165,7 +168,7 @@ class StatContainer extends StatelessWidget {
 
           Icon(
             icon, 
-            color: Colors.blue.shade900, 
+            color: Colors.white, 
             size: 32
           ),
 
@@ -173,13 +176,16 @@ class StatContainer extends StatelessWidget {
 
           HeaderText(
             title,
-            textColor: Colors.blue.shade900,
+            textColor: Colors.white,
             fontSize: 30,
           ),
 
 
           CustomText(
             detail, 
+            fontSize: 16,
+            fontWeight: .w600,
+            textColor: Colors.white.withAlpha(120),
           ),
         ],
       ),

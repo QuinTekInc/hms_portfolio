@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hms_portfolio/bloc/navigation_bloc.dart';
 import 'package:hms_portfolio/components/animations.dart';
+import 'package:hms_portfolio/components/constants.dart';
 
 class CustomText extends StatelessWidget {
   final String text;
@@ -150,7 +151,10 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: 10, 
+        vertical: _isSectionTitle ? 3 : 6
+      ),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(999),
@@ -171,10 +175,11 @@ class Pill extends StatelessWidget {
 
           CustomText(
             label,
-            fontSize: _isSectionTitle ? 16 : 12,
+            fontSize: _isSectionTitle ? 15 : 12,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.3,
             textColor: foreground,
+            padding: EdgeInsets.zero,
           ),
         ],
       ),
@@ -205,6 +210,8 @@ class CustomTextField extends StatelessWidget {
   final EdgeInsets? margin;
   final BorderRadius? borderRadius;
   final VoidCallback? onTap;
+  final Color? focusedBorderColor;
+  final Color? cursorColor;
 
   const CustomTextField({
     super.key,
@@ -226,7 +233,9 @@ class CustomTextField extends StatelessWidget {
     this.onPressed,
     this.borderRadius,
     this.margin, 
-    this.onTap
+    this.onTap, 
+    this.focusedBorderColor, 
+    this.cursorColor
   });
 
   @override
@@ -250,12 +259,15 @@ class CustomTextField extends StatelessWidget {
       
         onChanged: onChanged,
         onTap: onPressed,
-        cursorColor: Colors.green.shade800,
+        cursorColor: cursorColor ?? Colors.blue.shade900,
       
         decoration: InputDecoration(
           labelText: hintText,
           labelStyle: TextStyle(fontFamily: "Poppins"),
-          floatingLabelStyle: TextStyle(color: Colors.green.shade400),
+          floatingLabelStyle: TextStyle(
+            fontFamily: 'Poppins',
+            color: focusedBorderColor ?? Colors.blue.shade900
+          ),
           filled: true,
           fillColor: const Color(0xffF1F5F9),
           prefixIcon: Icon(leadingIcon),
@@ -264,6 +276,13 @@ class CustomTextField extends StatelessWidget {
             borderRadius: borderRadius ?? BorderRadius.circular(14),
             borderSide: BorderSide.none,
           ),
+          focusedBorder: focusedBorderColor == null ? null : OutlineInputBorder(
+            borderRadius: borderRadius ?? BorderRadius.circular(14),
+            borderSide: BorderSide( 
+              color: focusedBorderColor!, 
+              width: 1.5
+            )
+          )
         ),
       ),
     );
@@ -444,20 +463,49 @@ class OtpTextEditingController {
 
 
 class DatePickerField extends StatefulWidget{
-  final DatePickerController controller;
-  final DateTime firstDate;
-  final DateTime lastDate;
-  final DateTime initialDate;
+  
+  final DatePickerController _controller;
+  final DateTime _firstDate;
+  final DateTime _lastDate;
+  final DateTime? _initialDate;
   final String? hintText;
+
+  final TimeOfDay? _initialTime;
+
+  final FocusNode? _focusNode;
+  
+  final void Function(DateTime? newValue)? _onChanged;
+  final bool _isTime;
+
+  ///[_firstDate] refers to the farthest date in the past you can go. 
+  ///[_lastDate] refers to the farthest datea in the future you can go.
+  ///[_initialDate] refers to the default date set the [DatePickerField] widget.
+  ///[_onChanged] what happens when the value of the date changes.
 
   const new({
     super.key, 
-    required this.controller,
-    required this.firstDate, 
-    required this.lastDate, 
-    required this.initialDate, 
-    this.hintText
-  });
+    required this._controller,
+    required this._firstDate, 
+    required this._lastDate, 
+    required this._initialDate, 
+    this.hintText, 
+    this._onChanged, 
+    this._focusNode
+  }) : _isTime = false,
+      _initialTime = null;
+
+
+  DatePickerField.time({
+    super.key,
+    this._focusNode,
+    required this._controller, 
+    this.hintText,
+    this._initialTime,
+    this._onChanged
+  }) : _isTime = true, 
+      _initialDate = null, 
+      _firstDate = DateTime(2026), 
+      _lastDate = DateTime(2026);
 
   @override 
   State<DatePickerField> createState() => _DatePickerFieldState();
@@ -470,51 +518,142 @@ class _DatePickerFieldState extends State<DatePickerField>{
   //1. add various color activeColor, idleColor
   //2. text styling for hintText and value(date) text
 
+  bool hasFocus = false;
+
+  void _focusFunction(bool hasFocus) => setState(() => this.hasFocus = hasFocus);
+
   @override
   Widget build(BuildContext context){
-    return GestureDetector(
-      onTap: _handleDate,
-      child: Container( 
-        padding: const EdgeInsets.all(8),
-        width: double.infinity, 
-        decoration: BoxDecoration( 
-          color: Colors.white60, 
-          border: Border.all(color: Colors.amber.shade700),
-          borderRadius: BorderRadius.circular(12)
-        ),
-        child: Row( 
-          spacing: 9, 
-          children: [
+    return Focus(
+      focusNode: widget._focusNode,
+      onFocusChange: _focusFunction,
 
-            Icon(
-              Icons.calendar_month, 
-              color: Colors.blue.shade700, 
-              size: 30,
-            ),
+      child: GestureDetector(
+        onTap: (){
 
-            if(widget.controller.value == null) CustomText(  
-              widget.hintText ?? '',
-              textColor: Colors.grey.shade700,
-            )
-            else CustomText( 
-              widget.controller.value.toString()
-            )
+          widget._focusNode?.requestFocus();
 
-          ],
+          if(widget._isTime) {
+            _handleTime();
+          } else {
+            _handleDate();
+          }
+        },
+
+        child: Container( 
+          padding: const EdgeInsets.all(8),
+          width: double.infinity, 
+          decoration: BoxDecoration( 
+            color: const Color(0xffF1F5F9), 
+            border: !hasFocus ? null : Border.all(color: Colors.amber.shade700),
+            borderRadius: BorderRadius.circular(12)
+          ),
+
+          child: Row( 
+            spacing: 9, 
+            children: [
+      
+              Icon(
+                Icons.calendar_month, 
+                color: Colors.blue.shade700, 
+                size: 30,
+              ),
+      
+              if(widget._controller.value == null) CustomText(  
+                widget.hintText ?? '',
+                textColor: Colors.grey.shade700,
+              )
+              else CustomText( 
+                widget._isTime ? _timeFormat : _dateFormat
+              )
+      
+            ],
+          ),
         ),
       ),
     );
   }
 
   void _handleDate() async {
-    widget.controller.value = await showDatePicker(  
+
+    final oldDate = widget._controller.value;
+
+    final newDate = await showDatePicker(  
       context: context, 
-      initialDate: widget.initialDate, 
-      firstDate: widget.firstDate, 
-      lastDate: widget.lastDate, 
+      initialDate: widget._initialDate, 
+      firstDate: widget._firstDate, 
+      lastDate: widget._lastDate, 
     );
 
+    widget._controller.value = newDate;
+
     setState((){});
+
+    if(oldDate != newDate && widget._onChanged != null){
+      widget._onChanged!.call(newDate);
+    }
+
+
+    widget._focusNode?.unfocus();
+
+  }
+
+
+  void _handleTime() async {
+
+    final DateTime? oldTimeDt = widget._controller.value;
+
+    final newTime = await showTimePicker(
+      context: context, 
+      initialTime: widget._initialTime ?? TimeOfDay.now(),
+    );
+
+    final DateTime? newTimeDt = newTime == null ? 
+          null : DateTime(1957, 3, 6, newTime.hour, newTime.minute);
+
+    widget._controller.value = newTimeDt;
+
+    setState((){});
+
+    if(oldTimeDt == newTimeDt && widget._onChanged != null){
+      widget._onChanged!.call(newTimeDt);
+    }
+
+    widget._focusNode?.unfocus();
+  }
+
+
+  String get _dateFormat{
+    if(widget._controller.value == null) return '';
+
+    final dayStr = widget._controller.value!.day.toString();
+    final month = widget._controller.value!.month;
+
+    final suffix = dayStr.endsWith('1') ? 'st' :
+                  dayStr.endsWith('2') ? 'nd' :
+                  dayStr.endsWith('3') ? 'rd' :
+                  'th';
+    
+    final monthStr = months[month-1];
+                   
+
+    return '$dayStr$suffix $monthStr, ${widget._controller.value!.year}';
+  }
+
+
+  String get _timeFormat{
+
+    if(widget._controller.value == null) return '';
+
+    final hour = widget._controller.value!.hour;
+
+    final timeSuffix = hour < 12 ? 'am' : 'pm';
+
+    final hourStr = hour.toString().padLeft(2, '0');
+    final minuteStr = widget._controller.value!.minute.toString().padLeft(2,'0');
+
+    return '$hourStr:$minuteStr $timeSuffix';
+
   }
 }
 
@@ -523,6 +662,7 @@ class DatePickerController{
   DatePickerController({this.value});
 
   void reset() => value = null;
+  void dispose() => value = null;
 }
 
 

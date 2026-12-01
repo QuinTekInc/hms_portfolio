@@ -1,16 +1,22 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hms_portfolio/bloc/faq_testimonial_bloc.dart';
+import 'package:hms_portfolio/bloc/news_bloc.dart';
 import 'package:hms_portfolio/components/animations.dart';
 import 'package:hms_portfolio/components/card_containers.dart';
 import 'package:hms_portfolio/components/constants.dart';
+import 'package:hms_portfolio/components/faq_foldable.dart';
 import 'package:hms_portfolio/components/news_card.dart';
 import 'package:hms_portfolio/components/page_footer.dart';
 import 'package:hms_portfolio/components/page_header.dart';
+import 'package:hms_portfolio/components/placeholders.dart';
 import 'package:hms_portfolio/components/responsive_util.dart';
 import 'package:hms_portfolio/components/slideshow.dart';
 import 'package:hms_portfolio/components/text.dart';
+import 'package:shimmer/shimmer.dart';
 
 class Homepage extends StatelessWidget {
 
@@ -188,6 +194,11 @@ class Homepage extends StatelessWidget {
           ),
 
 
+          SliverToBoxAdapter(  
+            child: _buildFaq(),
+          ),
+
+
           const SliverToBoxAdapter(
             child: WorkingScheduleSection(),
           ),
@@ -205,21 +216,30 @@ class Homepage extends StatelessWidget {
 
     return SectionContainer(
       backgroundColor: Colors.red,
-      child: Row( 
-        mainAxisAlignment: .center,
+      child: Wrap( 
+        alignment: .center,
         crossAxisAlignment: .center,
-        spacing: 12,
+        spacing: 3,
         children: [
           Icon(  
             Icons.emergency, 
             color: Colors.white,
           ), 
 
-          CustomText(  
-            '24/7 Emergency Call Line: +233 50 236 1709', 
+          CustomText( 
+            '24/7 Emergency Call Line: ', 
             fontSize: fluidInterpolation(context, 14, 16),
             textColor: Colors.white,
             fontWeight: FontWeight.w700,
+            padding: EdgeInsets.zero,
+          ),
+
+          CustomText(  
+            '+233 50 236 1709', 
+            fontSize: fluidInterpolation(context, 14, 16),
+            textColor: Colors.white,
+            fontWeight: FontWeight.w700,
+            padding: EdgeInsets.zero,
           ), 
           
         ],
@@ -239,7 +259,7 @@ class Homepage extends StatelessWidget {
     ];
 
     return SectionContainer(
-      backgroundColor: Colors.blue.shade50,
+      backgroundColor: Colors.blue.shade900,
       useDefaultMaxWidth: false,
       child: ResponsiveGrid(  
         children: stats.map((item)=> StatContainer(
@@ -271,25 +291,25 @@ class Homepage extends StatelessWidget {
         ).toList()
       );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+    return SectionContainer(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start, 
         crossAxisAlignment: .center, 
         spacing: 12, 
-
+      
         children: [
-
+      
           HeaderText.withResponsiveSize('Mission, Vision And Core Values'), 
-
+      
           const CustomText( 
             'At the Methodist Hospital Aburaso, specialized healthcare, '
             'education, training research and advocacy services is provided to '
             'Ashanti Region and the nation of Ghana as a whole.',
             fontSize: 14,
+            textAlignment: TextAlign.center,
           ),
-
-
+      
+      
           ResponsiveUtil.sizeBasedWidget(  
             mobileView: gridView, 
             desktopView: Center(  
@@ -420,62 +440,130 @@ class Homepage extends StatelessWidget {
 
   Widget _buildNewsSection(BuildContext context){
 
-    final gridViewChildren =  List<Widget>.generate(5, (index) => NewsCard(
-      article: sampleNews[index], 
-      onTap: (neValue){},
-    )).toList();
+
+    return  BlocBuilder<NewsCubit, NewsState>(
+      builder: (context, state) {
+
+        if(state is NewsInitial || state is NewsLoading){
+
+          return SectionContainer(
+            child: Shimmer.fromColors( 
+            
+              baseColor: Colors.blue.shade900.withAlpha(90),
+              highlightColor: Colors.white.withAlpha(120),
+              period: Duration(milliseconds: 1500),
+            
+              child: Column(
+                crossAxisAlignment: .start,
+                mainAxisAlignment: .start,
+                mainAxisSize: .min,
+                children: [
+
+                  Container(
+                    height: 25,
+                    width: 250,
+                    decoration: BoxDecoration(  
+                      color: Colors.blue.shade900.withAlpha(90),
+                      borderRadius: BorderRadius.circular(12)
+                    ),
+                  ),
 
 
-    return  SectionContainer(
-      backgroundColor: Colors.blue.shade50,
-      child: Column(  
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-      
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-
-              HeaderText.withResponsiveSize('News'),
-
-              Spacer(), 
-
-              TextButton.icon(
-                onPressed: (){}, 
-                label: CustomText(  
-                  'Read More', 
-                  textColor: Colors.blue.shade900,
-                  fontWeight: FontWeight.w600,
-                ),
-                icon: Icon(
-                  Icons.arrow_forward, 
-                  color: Colors.blue.shade900,
-                  fontWeight: FontWeight.w600,
-                ),
-                iconAlignment: IconAlignment.end,
-              )
-            ],
-          ), 
+                  const SizedBox(height: 8,),
 
 
-          Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(  
-                maxWidth: 1100
+                  Container(
+                    height: 18,
+                    width: 120,
+                    decoration: BoxDecoration(  
+                      color: Colors.blue.shade900.withAlpha(90),
+                      borderRadius: BorderRadius.circular(12)
+                    ),
+                  ),
+
+
+
+                  const SizedBox(height: 24,),
+
+
+
+                  ResponsiveGrid.builder(  
+                    itemCount: ResponsiveUtil.isDesktop(context) ? 3 : 1,
+                    mainAxisExtent: ResponsiveUtil.isDesktop(context) ? 350 : 250,
+                    itemBuilder: (_, _) => Container(  
+                      decoration: BoxDecoration( 
+                        color: Colors.white.withAlpha(130),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              child: ResponsiveGrid(
+            ),
+          ); 
+        }
+
+
+        if(state is NewsError){
+          return SizedBox.shrink();
+        }
+
+        //the first five news items from the loaded state
+        final newsArticles = (state as NewsLoaded).homepageFilter;
+
+        if(newsArticles.isEmpty) return SizedBox.shrink();
+
+        final gridViewChildren =  newsArticles.map((article) => NewsCard(
+          article: article, 
+          onTap: (){},
+        )).toList();
+
+        return SectionContainer(
+          backgroundColor: Colors.blue.shade50,
+          child: Column(  
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+          
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+        
+                  HeaderText.withResponsiveSize('News'),
+        
+                  Spacer(), 
+        
+                  TextButton.icon(
+                    onPressed: () => context.go('news'), 
+                    label: CustomText(  
+                      'Read More', 
+                      textColor: Colors.blue.shade900,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    icon: Icon(
+                      Icons.arrow_forward, 
+                      color: Colors.blue.shade900,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    iconAlignment: IconAlignment.end,
+                  )
+                ],
+              ),
+      
+        
+        
+              ResponsiveGrid(
                 mainAxisExtent: 400,
                 children: gridViewChildren.map((child) => revealAnimationWidget(
                   child: child
                 )).toList(),
-              ),
-            ),
-          )
-      
-        ],
-      ),
+              )
+          
+            ],
+          ),
+        );
+      }
     );
   }
 
@@ -520,11 +608,11 @@ class Homepage extends StatelessWidget {
                 ResponsiveUtil.sizeBasedValue(
                   context: context, 
                   mobileValue: 4, 
-                  desktopValue: 8
+                  desktopValue: 6
                 ).toDouble()
               ),
               decoration: BoxDecoration(
-                color: Colors.amber,
+                color: Colors.blue.shade900,
                 shape: BoxShape.circle, 
               ),
             ),
@@ -535,6 +623,7 @@ class Homepage extends StatelessWidget {
                 fontSize: 14,
               ),
             ),
+
           ],
          
         )
@@ -608,6 +697,13 @@ class Homepage extends StatelessWidget {
           ), 
 
 
+          CustomText(
+            'Setting high standard for healthcare in the Ashanti and it\'s environments', 
+            fontSize: 16,
+            textColor: Colors.black54,
+          ),
+
+
           ResponsiveGrid(
             mainAxisExtent: 250,
             children: gridViewChildren
@@ -662,34 +758,176 @@ class Homepage extends StatelessWidget {
   // ignore: unused_element
   Widget _buildTestimonial(BuildContext context){
 
-    return SectionContainer(
-      useDefaultMaxWidth: false,
-      child: Column(  
-        spacing: 12,
-        children: [
-          HeaderText.withResponsiveSize('Testimonials'), 
 
-          CustomText(  
-            'Testimonies from individuals who have received treatments from Methodist Hospital, Aburaso', 
-            textColor: Colors.black54,
-            fontSize: fluidInterpolation(context, 18, 16),
-          ), 
+    return BlocBuilder<FaqTestimonialCubit, FaqState>(
+      builder: (_, state){
+
+        if(state is FaqInitial || state is FaqLoading){
+          return SectionContainer( 
+            child: PlaceholderMessage(
+              title: 'Loading', 
+              message:'Fetching testimonials please wait'
+            ),
+          );
+        }
 
 
-          ResponsiveGrid(
-            mainAxisExtent: 250,
-            children: testimonials.map((item){
-              return CardContainer(
-                icon: CupertinoIcons.person, 
-                title: item['name'].toString(), 
-                detail: item['testimony'].toString(), 
-                crossAxisAlignment: .center,
-                mainAxisAlignment: .center,
-              );
-            }).toList(),
+        if(state is FaqError || (state as FaqLoaded).testimonials.isEmpty){
+          return SizedBox.shrink();
+        }
+
+
+        return SectionContainer(
+          child: Column(  
+            spacing: 12,
+            children: [
+
+              HeaderText.withResponsiveSize('Testimonials'), 
+
+              CustomText(  
+                'Testimonies from individuals who have received treatments from Methodist Hospital, Aburaso', 
+                textColor: Colors.black54,
+                fontSize: fluidInterpolation(context, 18, 16),
+              ), 
+
+
+              //TODO: create a standalone cell for the testimonial
+              ResponsiveGrid.builder(
+                mainAxisExtent: 250,
+                itemCount: state.testimonials.length,
+                itemBuilder: (_, index){
+
+                  final testimonial = state.testimonials[index];
+
+                  return CardContainer(
+                    crossAxisAlignment: .center,
+                    mainAxisAlignment: .center,
+                    icon: CupertinoIcons.person,
+                    title: testimonial.name,
+                    detail: testimonial.testimony,
+                  );
+                },
+                
+              )
+            ],
           )
-        ],
-      )
+        );
+      }
+    );
+
+    
+  }
+
+
+
+  Widget _buildFaq(){
+
+    return BlocBuilder<FaqTestimonialCubit, FaqState>(
+      builder: (context, state){
+
+        if(state is FaqInitial || state is FaqLoading){
+          return SectionContainer(
+            child: Shimmer.fromColors( 
+            
+              baseColor: Colors.blue.shade900.withAlpha(90),
+              highlightColor: Colors.white.withAlpha(120),
+              period: Duration(milliseconds: 1500),
+            
+              child: Column(
+                crossAxisAlignment: .start,
+                mainAxisAlignment: .start,
+                mainAxisSize: .min,
+                children: [
+
+                  Container(
+                    height: 25,
+                    width: 250,
+                    decoration: BoxDecoration(  
+                      color: Colors.blue.shade900.withAlpha(90),
+                      borderRadius: BorderRadius.circular(12)
+                    ),
+                  ),
+
+
+                  const SizedBox(height: 8,),
+
+
+                  Container(
+                    height: 18,
+                    width: 120,
+                    decoration: BoxDecoration(  
+                      color: Colors.blue.shade900.withAlpha(90),
+                      borderRadius: BorderRadius.circular(12)
+                    ),
+                  ),
+
+
+
+                  const SizedBox(height: 24,),
+
+
+
+                  ResponsiveGrid.builder(  
+                    itemCount: ResponsiveUtil.isDesktop(context) ? 3 : 1,
+                    mainAxisExtent: ResponsiveUtil.isDesktop(context) ? 350 : 250,
+                    itemBuilder: (_, _) => Container(  
+                      decoration: BoxDecoration( 
+                        color: Colors.white.withAlpha(130),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+
+
+        if(state is FaqError || (state as FaqLoaded).faqs.isEmpty) {
+          return SizedBox.shrink();
+        }
+
+        //by the time the code reaches here, state would be FaqLoaded runtime type.
+        final faqs = state.faqs;
+        
+        return SectionContainer( 
+          backgroundColor: Colors.amberAccent, 
+          child: Column(  
+            spacing: 12,
+            mainAxisSize: .min,
+            children: [
+
+              HeaderText.withResponsiveSize('FAQs'), 
+              CustomText(
+                'Need answers?, Find them here.', 
+                fontSize: 16,
+              ),
+
+              //TODO: create the frequently asked questions cell.
+              // ResponsiveGrid.builder(  
+              //   mainAxisExtent: 250,
+              //   itemCount: faqs.length,
+              //   itemBuilder: (_, index){
+              //     final faq = faqs[index];
+              //     return CardContainer(
+              //       icon: Icons.question_answer_outlined, 
+              //       iconBackgroundColor: Colors.amber,
+              //       iconColor: Colors.blue.shade900,
+              //       title: faq.question, 
+              //       detail: faq.answer
+              //     );
+              //   },
+              // )
+
+              FaqAccordion(faqs: faqs)
+
+            ],
+          ),
+        );
+
+      },
     );
   }
 
